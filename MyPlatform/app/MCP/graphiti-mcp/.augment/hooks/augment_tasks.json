@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "name": "mcp:healthcheck",
+      "run": {
+        "shell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspace}/tools/augment_mcp_healthcheck.ps1\" -BaseUrl \"http://127.0.0.1:8001\"",
+        "cwd": "${workspace}"
+      },
+      "success": {
+        "parse": "json",
+        "expect": { "status": "ok" },
+        "onOk": "Healthcheck passed"
+      },
+      "failure": {
+        "onFail": "Healthcheck failed. See graphiti-mcp/.mcp_run_log.jsonl"
+      }
+    },
+    {
+      "name": "mcp:test-sse-init",
+      "run": {
+        "shell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspace}/tools/mcp_http_sse_test.ps1\" -BaseUrl \"http://127.0.0.1:8001\"",
+        "cwd": "${workspace}"
+      },
+      "success": { "onOk": "SSE init flow executed. Check log if needed." },
+      "failure": { "onFail": "SSE init test failed." }
+    }
+  ]
+}
